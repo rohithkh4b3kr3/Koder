@@ -7,6 +7,8 @@ import clubRoutes from "./routes/club.routes.js";
 import userRoutes from "./routes/user.route.js";
 import levelRoutes from "./routes/level.routes.js";
 import chatRoutes from "./routes/clubChat.routes.js";
+import learnRoutes from "./routes/learn.routes.js";
+import "./config/db.js";
 
 dotenv.config();
 
@@ -41,6 +43,7 @@ app.use("/api/clubs", clubRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/levels", levelRoutes);
 app.use("/api/chat", chatRoutes);
+app.use("/api/learn", learnRoutes);
 
 
 app.listen(PORT, "127.0.0.1", () => {

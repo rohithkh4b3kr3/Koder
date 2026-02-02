@@ -8,12 +8,14 @@ import {
   approveRequest,
   addMember,
   removeMember,
+  leaderboard,
+  updateMemberRole,
 } from "../models/club.model.js";
 import { findUserById } from "../models/user.model.js";
 
 /* ---------- CREATE CLUB ---------- */
 
-export const CreateClub = (req, res) => {
+export const CreateClub = async (req, res) => {
   const { name } = req.body;
   const user = req.user;
 
@@ -23,18 +25,17 @@ export const CreateClub = (req, res) => {
     });
   }
 
-
-  const club = createClub({ name, leaderId: user.id });
+  const club = await createClub({ name, leaderId: user.id });
   res.status(201).json({ club });
 };
 
 /* ---------- INVITE ---------- */
 
-export const CreateInvite = (req, res) => {
+export const CreateInvite = async (req, res) => {
   const { clubId } = req.body;
   const user = req.user;
 
-  const club = findClubById(clubId);
+  const club = await findClubById(clubId);
   if (!club) return res.status(404).json({ message: "Club not found" });
 
   if (
@@ -44,86 +45,72 @@ export const CreateInvite = (req, res) => {
     return res.status(403).json({ message: "Not authorized" });
   }
 
-  const code = generateInvite(clubId);
+  const code = await generateInvite(clubId);
   res.json({ inviteCode: code });
 };
 
-export const JoinViaInvite = (req, res) => {
+export const JoinViaInvite = async (req, res) => {
   const { code } = req.body;
   const user = req.user;
 
-  const invite = getInvite(code);
+  const invite = await getInvite(code);
   if (!invite) {
     return res.status(400).json({ message: "Invalid or expired invite" });
   }
 
-  const club = findClubById(invite.clubId);
+  const club = await findClubById(invite.clubId);
   if (club.members.includes(user.id)) {
     return res.status(400).json({ message: "Already a member" });
   }
 
-  addMember(club, user.id);
+  await addMember(club, user.id);
   res.json({ message: "Joined club successfully" });
 };
 
 /* ---------- JOIN REQUEST ---------- */
 
-export const RequestJoin = (req, res) => {
-  requestToJoinClub({
+export const RequestJoin = async (req, res) => {
+  await requestToJoinClub({
     clubId: req.body.clubId,
     userId: req.user.id,
   });
   res.json({ message: "Join request sent" });
 };
 
-export const ApproveJoin = (req, res) => {
+export const ApproveJoin = async (req, res) => {
   const { requestId } = req.body;
   const user = req.user;
 
-  const reqObj = approveRequest(requestId);
+  const reqObj = await approveRequest(requestId);
   if (!reqObj) return res.status(404).json({ message: "Not found" });
 
-  const club = findClubById(reqObj.clubId);
+  const club = await findClubById(reqObj.clubId);
   if (club.leaderId !== user.id) {
     return res.status(403).json({ message: "Leader only" });
   }
 
-  addMember(club, reqObj.userId);
+  await addMember(club, reqObj.userId);
   res.json({ message: "User added" });
 };
 
 /* ---------- LEADERBOARD ---------- */
 
 export const ClubLeaderboard = async (req, res) => {
-  const club = findClubById(req.params.clubId);
+  const clubId = req.params.clubId;
+  const club = await findClubById(clubId);
   if (!club) return res.status(404).json({ message: "Club not found" });
 
-  // Get member details
-  const leaderboard = [];
-  for (const memberId of club.members) {
-    const user = await findUserById(memberId);
-    if (user) {
-      leaderboard.push({
-        userId: user.username, // Returning username as userId for display or id? Frontend expects 'userId' and shows it as string.
-        username: user.username,
-        level: user.level,
-        totalXP: user.totalXP
-      });
-    }
-  }
-
-  leaderboard.sort((a, b) => b.totalXP - a.totalXP);
-
-  res.json({ leaderboard });
+  const lb = await leaderboard(clubId);
+  res.json({ leaderboard: lb });
 };
 
 /* ---------- KICK / LEAVE ---------- */
 
-export const KickMember = (req, res) => {
+export const KickMember = async (req, res) => {
   const { clubId, userId } = req.body;
   const user = req.user;
 
-  const club = findClubById(clubId);
+  const club = await findClubById(clubId);
   if (
     club.leaderId !== user.id &&
     !club.coLeaders.includes(user.id)
@@ -131,13 +118,13 @@ export const KickMember = (req, res) => {
     return res.status(403).json({ message: "Not authorized" });
   }
 
-  removeMember(club, userId);
+  await removeMember(club, userId);
   res.json({ message: "Member removed" });
 };
 
-export const LeaveClub = (req, res) => {
+export const LeaveClub = async (req, res) => {
   const { clubId } = req.body;
-  const club = findClubById(clubId);
+  const club = await findClubById(clubId);
 
   if (club.leaderId === req.user.id) {
     return res.status(400).json({
@@ -145,20 +132,25 @@ export const LeaveClub = (req, res) => {
     });
   }
 
-  removeMember(club, req.user.id);
+  await removeMember(club, req.user.id);
   res.json({ message: "Left club" });
 };
 
 /* ---------- ROLES ---------- */
 
-export const PromoteCoLeader = (req, res) => {
+export const PromoteCoLeader = async (req, res) => {
   const { clubId, userId } = req.body;
-  const club = findClubById(clubId);
+  const club = await findClubById(clubId);
 
   if (club.leaderId !== req.user.id) {
     return res.status(403).json({ message: "Leader only" });
   }
 
-  club.coLeaders.push(userId);
+  // Note: findClubById populates members as array of strings (user IDs)
+  if (!club.members.includes(userId)) {
+    return res.status(404).json({ message: "User not in club" });
+  }
+
+  await updateMemberRole(clubId, userId, 'co-leader');
   res.json({ message: "User promoted to co-leader" });
 };

@@ -1,53 +1,59 @@
+import pool from "../config/db.js";
 import crypto from "crypto";
-import { clubChats } from "../mock/club.store.js";
-
-/**
- * Initialize chat if not exists
- */
-const ensureChat = (clubId) => {
-  if (!clubChats[clubId]) {
-    clubChats[clubId] = [];
-  }
-};
 
 /**
  * Add message to club chat
  */
-export const addMessage = ({ clubId, userId, username, text }) => {
-  ensureChat(clubId);
+export const addMessage = async ({ clubId, userId, username, text }) => {
+  const id = crypto.randomUUID();
 
-  const message = {
-    id: crypto.randomUUID(),
-    clubId,
-    userId,
-    username,
-    text,
-    createdAt: new Date(),
+  const res = await pool.query(
+    `INSERT INTO club_messages (id, club_id, user_id, username, message)
+     VALUES ($1, $2, $3, $4, $5)
+     RETURNING *`,
+    [id, clubId, userId, username, text]
+  );
+
+  const m = res.rows[0];
+  return {
+    id: m.id,
+    clubId: m.club_id,
+    userId: m.user_id,
+    username: m.username,
+    text: m.message,
+    createdAt: m.created_at
   };
-
-  clubChats[clubId].push(message);
-  return message;
 };
 
 /**
  * Get messages for a club
  */
-export const getMessages = (clubId, limit = 50) => {
-  ensureChat(clubId);
-  return clubChats[clubId].slice(-limit);
+export const getMessages = async (clubId, limit = 50) => {
+  const res = await pool.query(
+    `SELECT * FROM club_messages 
+     WHERE club_id = $1 
+     ORDER BY created_at ASC 
+     LIMIT $2`,
+    [clubId, limit]
+  );
+
+  return res.rows.map(m => ({
+    id: m.id,
+    clubId: m.club_id,
+    userId: m.user_id,
+    username: m.username,
+    text: m.message,
+    createdAt: m.created_at
+  }));
 };
 
 /**
  * Delete a message
  */
-export const deleteMessage = (clubId, messageId) => {
-  ensureChat(clubId);
-  const index = clubChats[clubId].findIndex(
-    (m) => m.id === messageId
+export const deleteMessage = async (clubId, messageId) => {
+  const res = await pool.query(
+    `DELETE FROM club_messages WHERE id=$1 AND club_id=$2`,
+    [messageId, clubId]
   );
-  if (index !== -1) {
-    clubChats[clubId].splice(index, 1);
-    return true;
-  }
-  return false;
+  return res.rowCount > 0;
 };

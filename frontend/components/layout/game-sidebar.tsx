@@ -4,16 +4,17 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
-import { 
-    Code2, 
-    LayoutDashboard, 
-    FolderKanban, 
-    Swords, 
-    Trophy, 
-    User, 
-    Users, 
+import {
+    Code2,
+    LayoutDashboard,
+    FolderKanban,
+    Swords,
+    Trophy,
+    User,
+    Users,
     Settings,
-    Zap
+    Zap,
+    BookOpen
 } from "lucide-react";
 
 type NavItem = {
@@ -28,7 +29,7 @@ export function GameSidebar({ role = "student" }: { role?: "student" | "admin" }
 
     const items: NavItem[] = [
         { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, match: "startsWith" },
-        { href: "/languages", label: "Languages", icon: Code2, match: "startsWith" },
+        { href: "/learn", label: "Learn", icon: BookOpen, match: "startsWith" },
         { href: "/challenge/1", label: "Challenges", icon: Swords, match: "startsWith" },
         { href: "/projects", label: "Projects", icon: FolderKanban, match: "startsWith" },
         { href: "/leaderboard", label: "Leaderboard", icon: Trophy, match: "startsWith" },
@@ -52,7 +53,7 @@ export function GameSidebar({ role = "student" }: { role?: "student" | "admin" }
             {/* Logo Section */}
             <div className="px-6 pt-8 pb-6">
                 <Link href="/dashboard" className="flex items-center gap-3 group">
-                    <motion.div 
+                    <motion.div
                         className="flex h-10 w-10 items-center justify-center rounded-lg bg-foreground"
                         whileHover={{ scale: 1.05 }}
                         transition={{ type: "spring", stiffness: 400 }}
@@ -99,7 +100,7 @@ export function GameSidebar({ role = "student" }: { role?: "student" | "admin" }
 
             {/* Bottom Card */}
             <div className="px-4 pb-6">
-                <motion.div 
+                <motion.div
                     className="rounded-lg border border-border bg-muted/50 p-4"
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}

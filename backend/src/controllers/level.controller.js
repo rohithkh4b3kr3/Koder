@@ -1,11 +1,14 @@
-import { users } from "../mock/db.js";
-import { calculateLevel } from "../utils/levelSystem.js";
+import { findUserById } from "../models/user.model.js";
+import {
+  getLevelLeaderboard,
+  grantXPToUser,
+} from "../models/level.model.js";
 
 /**
  * GET MY LEVEL STATUS
  */
-export const GetMyLevel = (req, res) => {
-  const user = users.find((u) => u.id === req.user.id);
+export const GetMyLevel = async (req, res) => {
+  const user = await findUserById(req.user.id);
 
   if (!user) {
     return res.status(404).json({ message: "User not found" });
@@ -13,14 +16,14 @@ export const GetMyLevel = (req, res) => {
 
   res.json({
     level: user.level,
-    totalXP: user.totalXP,
+    totalXP: user.total_xp,
     xpToNextLevel: user.level * 100,
   });
 };
 
 /**
  * GET LEVEL RULES
- * (Frontend helper – purely informational)
+ * (Static – frontend helper)
  */
 export const GetLevelRules = (req, res) => {
   const rules = [];
@@ -38,48 +41,33 @@ export const GetLevelRules = (req, res) => {
 /**
  * GLOBAL LEVEL LEADERBOARD
  */
-export const LevelLeaderboard = (req, res) => {
-  const leaderboard = users
-    .map((u) => ({
-      userId: u.id,
-      username: u.username,
-      level: u.level,
-      totalXP: u.totalXP,
-    }))
-    .sort((a, b) => {
-      if (b.level === a.level) {
-        return b.totalXP - a.totalXP;
-      }
-      return b.level - a.level;
-    });
-
+export const LevelLeaderboard = async (req, res) => {
+  const leaderboard = await getLevelLeaderboard();
   res.json({ leaderboard });
 };
 
 /**
- * DEV / TEST ONLY
+ * DEV / ADMIN ONLY
  * Grant XP manually
  */
-export const GrantXP = (req, res) => {
+export const GrantXP = async (req, res) => {
   const { userId, xp } = req.body;
 
   if (!userId || !xp) {
-    return res.status(400).json({
-      message: "userId and xp are required",
-    });
+    return res
+      .status(400)
+      .json({ message: "userId and xp are required" });
   }
 
-  const user = users.find((u) => u.id === userId);
-  if (!user) {
+  const result = await grantXPToUser(userId, xp);
+
+  if (!result) {
     return res.status(404).json({ message: "User not found" });
   }
 
-  user.totalXP += xp;
-  user.level = calculateLevel(user.totalXP);
-
   res.json({
     message: "XP granted",
-    level: user.level,
-    totalXP: user.totalXP,
+    level: result.level,
+    totalXP: result.total_xp,
   });
 };

@@ -1,12 +1,15 @@
-import { users } from "../mock/db.js";
-import { calculateLevel } from "../utils/levelSystem.js";
-import { checkBadges } from "../utils/badgeSystem.js";
+import { findUserById as findUserByIdModel } from "../models/user.model.js";
+import {
+  updateUserProgression,
+  // updateUserStatsAndBadges, // Not used or not exported?
+} from "../models/user.progress.model.js";
+import pool from "../config/db.js";
 
 /**
  * GET MY PROFILE (PRIVATE)
  */
-export const GetMyProfile = (req, res) => {
-  const user = users.find((u) => u.id === req.user.id);
+export const GetMyProfile = async (req, res) => {
+  const user = await findUserByIdModel(req.user.id);
 
   if (!user) {
     return res.status(404).json({ message: "User not found" });
@@ -18,7 +21,7 @@ export const GetMyProfile = (req, res) => {
     username: user.username,
     email: user.email,
     level: user.level,
-    totalXP: user.totalXP,
+    totalXP: user.total_xp,
     badges: user.badges,
   });
 };
@@ -26,8 +29,8 @@ export const GetMyProfile = (req, res) => {
 /**
  * GET PUBLIC PROFILE (SAFE)
  */
-export const GetPublicProfile = (req, res) => {
-  const user = users.find((u) => u.id === req.params.userId);
+export const GetPublicProfile = async (req, res) => {
+  const user = await findUserByIdModel(req.params.userId);
 
   if (!user) {
     return res.status(404).json({ message: "User not found" });
@@ -44,8 +47,8 @@ export const GetPublicProfile = (req, res) => {
 /**
  * GET USER PROGRESSION
  */
-export const GetProgression = (req, res) => {
-  const user = users.find((u) => u.id === req.user.id);
+export const GetProgression = async (req, res) => {
+  const user = await findUserByIdModel(req.user.id);
 
   if (!user) {
     return res.status(404).json({ message: "User not found" });
@@ -53,72 +56,71 @@ export const GetProgression = (req, res) => {
 
   res.json({
     level: user.level,
-    totalXP: user.totalXP,
-    weeklyXP: user.weeklyXP,
+    totalXP: user.total_xp,
+    weeklyXP: user.weekly_xp,
     nextLevelXP: user.level * 100,
   });
 };
 
 /**
  * UPDATE USER AFTER CHALLENGE COMPLETION
- * (Called internally after coding challenge)
  */
-export const UpdateAfterChallenge = (req, res) => {
-  const {
-    stars,
-    attempts,
-  } = req.body;
+export const UpdateAfterChallenge = async (req, res) => {
+  const { stars, attempts } = req.body;
 
-  const user = users.find((u) => u.id === req.user.id);
-  if (!user) {
-    return res.status(404).json({ message: "User not found" });
-  }
-
-  // XP mapping
-  const xpMap = {
-    3: 120,
-    2: 80,
-    1: 40,
-  };
-
+  const xpMap = { 3: 120, 2: 80, 1: 40 };
   const gainedXP = xpMap[stars] || 0;
 
-  user.totalXP += gainedXP;
-  user.weeklyXP += gainedXP;
-
-  // Update stats
-  user.stats.completedChallenges += 1;
-  if (stars === 3) user.stats.threeStarCount += 1;
-  if (attempts > user.stats.maxAttempts) {
-    user.stats.maxAttempts = attempts;
-  }
-
-  // Update level
-  user.level = calculateLevel(user.totalXP);
-
-  // Check badges
-  const newBadges = checkBadges(user.stats);
-  user.badges = Array.from(new Set([...user.badges, ...newBadges]));
+  const result = await updateUserProgression(
+    req.user.id,
+    gainedXP,
+    stars,
+    attempts
+  );
 
   res.json({
     message: "User updated after challenge",
-    level: user.level,
-    totalXP: user.totalXP,
-    badges: user.badges,
+    level: result.level,
+    totalXP: result.total_xp,
+    badges: result.badges,
   });
 };
 
 /**
  * GET USER CLUBS
  */
-export const GetUserClubs = (req, res) => {
-  const user = users.find((u) => u.id === req.user.id);
+export const GetUserClubs = async (req, res) => {
+  const user = await findUserByIdModel(req.user.id);
 
   if (!user) {
     return res.status(404).json({ message: "User not found" });
   }
 
+  const resClubs = await pool.query(`
+    SELECT c.*, cm.role
+    FROM clubs c
+    JOIN club_members cm ON c.id = cm.club_id
+    WHERE cm.user_id = $1
+  `, [req.user.id]);
+
+  // Transform if needed? The frontend likely expects an array of club objects.
+  // c.* gives the club fields. Role is extra.
+  // Previous mock implementation: user.clubs || []. 
+  // It probably returned objects.
+
+  const clubs = resClubs.rows.map(row => ({
+    ...row,
+    id: row.id,
+    name: row.name,
+    role: row.role,
+    // Normalize casing if frontend expects camelCase but DB is snake_case
+    leaderId: row.leader_id,
+    inviteCode: row.invite_code,
+    totalXP: row.total_xp,
+    createdAt: row.created_at
+  }));
+
   res.json({
-    clubs: user.clubs || [],
+    clubs: clubs,
   });
 };

@@ -1,6 +1,30 @@
-import { users } from "../mock/db.js";
-import crypto from 'crypto';
+import pool from "../config/db.js";
+import crypto from "crypto";
 
+/* ---------- CREATE LOCAL USER ---------- */
+export const createUser = async ({
+  name,
+  username,
+  email,
+  password,
+  dob,
+  age,
+}) => {
+  const id = crypto.randomUUID();
+
+  await pool.query(
+    `
+    INSERT INTO users
+    (id, name, username, email, password, auth_provider, dob, age)
+    VALUES ($1,$2,$3,$4,$5,'local',$6,$7)
+    `,
+    [id, name, username, email, password, dob, age]
+  );
+
+  return { id };
+};
+
+/* ---------- CREATE GOOGLE USER ---------- */
 export const createGoogleUser = async ({
   name,
   email,
@@ -9,90 +33,86 @@ export const createGoogleUser = async ({
   age,
   google_id,
 }) => {
-  const newUser = {
-    id: crypto.randomUUID(),
-    name,
-    email,
-    username,
-    dob,
-    age,
-    google_id,
-    auth_provider: 'google',
-    password: null,
-    level: 1,
-    totalXP: 0,
-    weeklyXP: 0,
-    badges: [],
-    clubs: [],
-    stats: {
-      completedChallenges: 0,
-      threeStarCount: 0,
-      maxAttempts: 0
-    }
-  };
-  users.push(newUser);
-  return newUser;
+  const id = crypto.randomUUID();
+
+  await pool.query(
+    `
+    INSERT INTO users
+    (id, name, username, email, auth_provider, google_id, dob, age)
+    VALUES ($1,$2,$3,$4,'google',$5,$6,$7)
+    `,
+    [id, name, username, email, google_id, dob, age]
+  );
+
+  return { id };
 };
 
-export const findUserByGoogleId = async (google_id) => {
-  return users.find(u => u.google_id === google_id);
-};
-
+/* ---------- FINDERS ---------- */
 export const findUserByEmail = async (email) => {
-  return users.find(u => u.email === email);
+  const res = await pool.query(
+    "SELECT * FROM users WHERE email=$1",
+    [email]
+  );
+  return res.rows[0];
 };
 
 export const findUserByUsername = async (username) => {
-  return users.find(u => u.username === username);
+  const res = await pool.query(
+    "SELECT * FROM users WHERE username=$1",
+    [username]
+  );
+  return res.rows[0];
+};
+
+export const findUserByGoogleId = async (google_id) => {
+  const res = await pool.query(
+    "SELECT * FROM users WHERE google_id=$1",
+    [google_id]
+  );
+  return res.rows[0];
 };
 
 export const findUserById = async (id) => {
-  return users.find(u => u.id === id);
+  const res = await pool.query(
+    "SELECT * FROM users WHERE id=$1",
+    [id]
+  );
+  return res.rows[0];
 };
 
-export const createUser = async ({ name, username, email, password, dob, age }) => {
-  const newUser = {
-    id: crypto.randomUUID(),
-    name,
-    username,
-    email,
-    password,
-    dob,
-    age,
-    auth_provider: 'local',
-    level: 1,
-    totalXP: 0,
-    weeklyXP: 0,
-    badges: [],
-    clubs: [],
-    stats: {
-      completedChallenges: 0,
-      threeStarCount: 0,
-      maxAttempts: 0
-    }
-  };
-  users.push(newUser);
-  return newUser;
-};
-
-// Password reset mocks
+/* ---------- PASSWORD RESET ---------- */
 export const setResetToken = async (email, token, expires) => {
-  const user = users.find(u => u.email === email);
-  if (user) {
-    user.reset_token = token;
-    user.reset_token_expires = expires;
-  }
+  await pool.query(
+    `
+    UPDATE users
+    SET reset_token=$1, reset_token_expires=$2
+    WHERE email=$3
+    `,
+    [token, expires, email]
+  );
 };
 
 export const findUserByResetToken = async (token) => {
-  return users.find(u => u.reset_token === token && new Date(u.reset_token_expires) > new Date());
+  const res = await pool.query(
+    `
+    SELECT * FROM users
+    WHERE reset_token=$1
+      AND reset_token_expires > NOW()
+    `,
+    [token]
+  );
+  return res.rows[0];
 };
 
 export const updatePasswordById = async (id, hashedPassword) => {
-  const user = users.find(u => u.id === id);
-  if (user) {
-    user.password = hashedPassword;
-    user.reset_token = null;
-    user.reset_token_expires = null;
-  }
+  await pool.query(
+    `
+    UPDATE users
+    SET password=$1,
+        reset_token=NULL,
+        reset_token_expires=NULL
+    WHERE id=$2
+    `,
+    [hashedPassword, id]
+  );
 };

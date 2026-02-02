@@ -1,85 +1,165 @@
+import pool from "../config/db.js";
 import crypto from "crypto";
-import { clubs, clubJoinRequests, clubInvites } from "../mock/club.store.js";
+// import { findUserById } from "./user.model.js"; // Not used directly in model functions currently
 
 /* ---------- CLUB CORE ---------- */
 
-export const createClub = ({ name, leaderId }) => {
-  const club = {
-    id: crypto.randomUUID(),
-    name,
-    leaderId,
-    coLeaders: [],
-    members: [leaderId],
-    scores: {}, // userId -> score
-    createdAt: new Date(),
-  };
+export const createClub = async ({ name, leaderId }) => {
+  const id = crypto.randomUUID();
+  const inviteCode = crypto.randomBytes(4).toString("hex");
 
-  clubs.push(club);
+  await pool.query(
+    `INSERT INTO clubs (id, name, leader_id, invite_code)
+     VALUES ($1, $2, $3, $4)`,
+    [id, name, leaderId, inviteCode]
+  );
+
+  await addMember(id, leaderId, 'leader');
+
+  return await findClubById(id);
+};
+
+export const findClubById = async (id) => {
+  const res = await pool.query(`SELECT * FROM clubs WHERE id=$1`, [id]);
+  const club = res.rows[0];
+  if (!club) return null;
+
+  // Get members and roles
+  const membersRes = await pool.query(
+    `SELECT user_id, role FROM club_members WHERE club_id=$1`,
+    [id]
+  );
+
+  // Transform to match existing controller expectations
+  club.leaderId = club.leader_id;
+  club.inviteCode = club.invite_code;
+  club.createdAt = club.created_at;
+  club.members = membersRes.rows.map(m => m.user_id);
+  club.coLeaders = membersRes.rows
+    .filter(m => m.role === 'co-leader')
+    .map(m => m.user_id);
+
   return club;
 };
 
-export const findClubById = (id) =>
-  clubs.find((c) => c.id === id);
-
 /* ---------- INVITES ---------- */
 
-export const generateInvite = (clubId) => {
+export const generateInvite = async (clubId) => {
   const code = crypto.randomBytes(6).toString("hex");
+  const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24h
 
-  clubInvites.push({
-    code,
-    clubId,
-    expiresAt: Date.now() + 24 * 60 * 60 * 1000, // 24h
-  });
+  await pool.query(
+    `INSERT INTO club_invites (code, club_id, expires_at) VALUES ($1, $2, $3)`,
+    [code, clubId, expiresAt]
+  );
 
   return code;
 };
 
-export const getInvite = (code) =>
-  clubInvites.find(
-    (i) => i.code === code && i.expiresAt > Date.now()
+export const getInvite = async (code) => {
+  // Check temporary invites
+  const res = await pool.query(
+    `SELECT * FROM club_invites WHERE code=$1 AND expires_at > NOW()`,
+    [code]
   );
+  if (res.rows[0]) return { clubId: res.rows[0].club_id, ...res.rows[0] };
+
+  // Check permanent club invite code
+  const clubRes = await pool.query(
+    `SELECT id FROM clubs WHERE invite_code=$1`,
+    [code]
+  );
+  if (clubRes.rows[0]) return { clubId: clubRes.rows[0].id };
+
+  return null;
+};
 
 /* ---------- JOIN REQUESTS ---------- */
 
-export const requestToJoinClub = ({ clubId, userId }) => {
-  const req = {
-    id: crypto.randomUUID(),
-    clubId,
-    userId,
-    status: "pending",
-  };
+export const requestToJoinClub = async ({ clubId, userId }) => {
+  const id = crypto.randomUUID();
+  // Check if exists
+  const check = await pool.query(
+    `SELECT * FROM club_join_requests WHERE club_id=$1 AND user_id=$2 AND status='pending'`,
+    [clubId, userId]
+  );
+  if (check.rows.length > 0) return check.rows[0];
 
-  clubJoinRequests.push(req);
-  return req;
+  await pool.query(
+    `INSERT INTO club_join_requests (id, club_id, user_id, status) VALUES ($1, $2, $3, 'pending')`,
+    [id, clubId, userId]
+  );
+  return { id, clubId, userId, status: 'pending' };
 };
 
-export const getJoinRequests = (clubId) =>
-  clubJoinRequests.filter(
-    (r) => r.clubId === clubId && r.status === "pending"
+export const getJoinRequests = async (clubId) => {
+  const res = await pool.query(
+    `SELECT * FROM club_join_requests WHERE club_id=$1 AND status='pending'`,
+    [clubId]
   );
+  // Normalize keys
+  return res.rows.map(r => ({
+    id: r.id,
+    clubId: r.club_id,
+    userId: r.user_id,
+    status: r.status,
+    createdAt: r.created_at
+  }));
+};
 
-export const approveRequest = (requestId) => {
-  const req = clubJoinRequests.find((r) => r.id === requestId);
+export const approveRequest = async (requestId) => {
+  const res = await pool.query(
+    `UPDATE club_join_requests SET status='approved' WHERE id=$1 RETURNING *`,
+    [requestId]
+  );
+  const req = res.rows[0];
   if (!req) return null;
-  req.status = "approved";
-  return req;
+
+  return { id: req.id, clubId: req.club_id, userId: req.user_id, status: req.status };
 };
 
 /* ---------- MEMBERSHIP ---------- */
 
-export const addMember = (club, userId) => {
-  club.members.push(userId);
-  club.scores[userId] = 0;
+export const addMember = async (clubId, userId, role = 'member') => {
+  // If club object passed, extract ID
+  const cid = (typeof clubId === 'object' && clubId.id) ? clubId.id : clubId;
+
+  // Check if member already exists
+  const check = await pool.query(`SELECT * FROM club_members WHERE club_id=$1 AND user_id=$2`, [cid, userId]);
+  if (check.rows.length === 0) {
+    await pool.query(
+      `INSERT INTO club_members (club_id, user_id, role) VALUES ($1, $2, $3)`,
+      [cid, userId, role]
+    );
+  }
 };
 
-export const removeMember = (club, userId) => {
-  club.members = club.members.filter((id) => id !== userId);
-  delete club.scores[userId];
-  club.coLeaders = club.coLeaders.filter((id) => id !== userId);
+export const removeMember = async (clubId, userId) => {
+  const cid = (typeof clubId === 'object' && clubId.id) ? clubId.id : clubId;
+
+  await pool.query(`DELETE FROM club_members WHERE club_id=$1 AND user_id=$2`, [cid, userId]);
 };
-// export const leaderboard = Object.entries(club.levels)
-export const leaderboard = (club) =>
-  Object.entries(club.levels)
-    .map(([userId, level]) => ({ userId, level }))
-    .sort((a, b) => b.level - a.level);
+
+export const updateMemberRole = async (clubId, userId, newRole) => {
+  const cid = (typeof clubId === 'object' && clubId.id) ? clubId.id : clubId;
+  await pool.query(
+    `UPDATE club_members SET role=$1 WHERE club_id=$2 AND user_id=$3`,
+    [newRole, cid, userId]
+  );
+};
+
+/* ---------- LEADERBOARD ---------- */
+
+export const leaderboard = async (clubId) => {
+  const cid = (typeof clubId === 'object' && clubId.id) ? clubId.id : clubId;
+
+  const res = await pool.query(`
+        SELECT u.id as "userId", u.username, u.level, u.total_xp as "totalXP"
+        FROM club_members cm
+        JOIN users u ON cm.user_id = u.id
+        WHERE cm.club_id = $1
+        ORDER BY u.total_xp DESC
+    `, [cid]);
+
+  return res.rows;
+};

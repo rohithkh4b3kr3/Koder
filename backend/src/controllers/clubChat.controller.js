@@ -8,7 +8,7 @@ import { findClubById } from "../models/club.model.js";
 /**
  * SEND MESSAGE
  */
-export const SendMessage = (req, res) => {
+export const SendMessage = async (req, res) => {
   const { clubId, text } = req.body;
   const user = req.user;
 
@@ -16,12 +16,12 @@ export const SendMessage = (req, res) => {
     return res.status(400).json({ message: "Message cannot be empty" });
   }
 
-  const club = findClubById(clubId);
+  const club = await findClubById(clubId);
   if (!club || !club.members.includes(user.id)) {
     return res.status(403).json({ message: "Not a club member" });
   }
 
-  const message = addMessage({
+  const message = await addMessage({
     clubId,
     userId: user.id,
     username: user.username || "User",
@@ -34,27 +34,27 @@ export const SendMessage = (req, res) => {
 /**
  * GET CHAT HISTORY
  */
-export const GetChat = (req, res) => {
+export const GetChat = async (req, res) => {
   const { clubId } = req.params;
   const user = req.user;
 
-  const club = findClubById(clubId);
+  const club = await findClubById(clubId);
   if (!club || !club.members.includes(user.id)) {
     return res.status(403).json({ message: "Not authorized" });
   }
 
-  const messages = getMessages(clubId);
+  const messages = await getMessages(clubId);
   res.json({ messages });
 };
 
 /**
  * DELETE MESSAGE (Leader / Co-leader)
  */
-export const DeleteMessage = (req, res) => {
+export const DeleteMessage = async (req, res) => {
   const { clubId, messageId } = req.body;
   const user = req.user;
 
-  const club = findClubById(clubId);
+  const club = await findClubById(clubId);
   if (
     club.leaderId !== user.id &&
     !club.coLeaders.includes(user.id)
@@ -64,7 +64,7 @@ export const DeleteMessage = (req, res) => {
     });
   }
 
-  const success = deleteMessage(clubId, messageId);
+  const success = await deleteMessage(clubId, messageId);
   if (!success) {
     return res.status(404).json({ message: "Message not found" });
   }
