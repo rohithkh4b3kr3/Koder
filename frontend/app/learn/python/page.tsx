@@ -1,9 +1,12 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import api from "@/lib/axios";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
+import { ChevronRight, FileText } from "lucide-react";
 
 type Phase = {
   id: "phase-1" | "phase-2" | "phase-3";
@@ -14,6 +17,8 @@ type Phase = {
 };
 
 export default function PythonLearnHome() {
+  const [topicsData, setTopicsData] = useState<any>(null);
+  const [topicsLoading, setTopicsLoading] = useState(true);
   const phases: Phase[] = [
     {
       id: "phase-1",
@@ -37,6 +42,13 @@ export default function PythonLearnHome() {
       locked: true,
     },
   ];
+
+  useEffect(() => {
+    api.get("/learn/python/topics")
+      .then((res) => setTopicsData(res.data))
+      .catch((err) => console.error(err))
+      .finally(() => setTopicsLoading(false));
+  }, []);
 
   return (
     <div className="space-y-6">
@@ -80,6 +92,38 @@ export default function PythonLearnHome() {
           </Card>
         ))}
       </div>
+
+      <div className="space-y-3 pt-6">
+        <h2 className="text-2xl font-bold tracking-tight">Topic Library</h2>
+        <p className="text-sm text-muted-foreground">
+          Short lessons with simple examples. Pick any topic to learn fast.
+        </p>
+      </div>
+
+      {topicsLoading ? (
+        <div className="text-center text-sm text-muted-foreground">Loading topics...</div>
+      ) : topicsData ? (
+        <div className="grid gap-3 max-w-3xl">
+          {topicsData.topics.map((topic: any, idx: number) => (
+            <Link key={topic.id} href={`/learn/python/${topic.slug}`}>
+              <Card className="p-4 hover:bg-gray-50 dark:hover:bg-zinc-900 transition-colors flex items-center justify-between group cursor-pointer">
+                <div className="flex items-center gap-4">
+                  <div className="h-8 w-8 rounded-full bg-gray-100 dark:bg-zinc-800 flex items-center justify-center text-xs font-mono">
+                    {idx + 1}
+                  </div>
+                  <div className="font-medium flex items-center gap-2">
+                    <FileText className="h-4 w-4 text-gray-400" />
+                    {topic.title}
+                  </div>
+                </div>
+                <ChevronRight className="h-4 w-4 text-gray-400 group-hover:translate-x-1 transition-transform" />
+              </Card>
+            </Link>
+          ))}
+        </div>
+      ) : (
+        <div className="text-center text-sm text-muted-foreground">Topics not found.</div>
+      )}
     </div>
   );
 }

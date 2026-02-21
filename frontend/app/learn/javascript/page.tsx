@@ -1,132 +1,65 @@
 "use client";
 
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import api from "@/lib/axios";
+import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
-
-const JS_FULL_NOTES = [
-  {
-    category: "The Basics",
-    topics: [
-      {
-        title: "Variables (Storage)",
-        info: "Think of variables as boxes with labels. 'const' is a locked box (can't change), 'let' is an open box (can change).",
-        code: "const name = 'Avishkar';\nlet speed = 0;\nspeed = 100; // Allowed"
-      },
-      {
-        title: "Data Types",
-        info: "JavaScript handles different types of data: String (text), Number (digits), Boolean (true/false), and Objects.",
-        code: "let isReady = true;\nlet score = 9.5;"
-      }
-    ]
-  },
-  {
-    category: "Decision Making",
-    topics: [
-      {
-        title: "If/Else Statements",
-        info: "This allows your code to take different paths based on conditions.",
-        code: "if (score > 10) {\n  console.log('Win!');\n} else {\n  console.log('Try again');\n}"
-      },
-      {
-        title: "Loops",
-        info: "Loops repeat an action until a condition is met. Great for lists!",
-        code: "for (let i = 0; i < 5; i++) {\n  console.log('Iteration: ' + i);\n}"
-      }
-    ]
-  },
-  {
-    category: "Functions & Logic",
-    topics: [
-      {
-        title: "Arrow Functions",
-        info: "Short, modern way to write logic. They 'point' to what they do.",
-        code: "const greet = (user) => `Hello ${user}`;\nconsole.log(greet('Coder'));"
-      },
-      {
-        title: "Scope",
-        info: "Scope defines where a variable can be seen. Variables inside a function usually can't be seen outside.",
-        code: "// Global vs Local\nconst x = 10;\nfunction show() { let y = 5; }"
-      }
-    ]
-  },
-  {
-    category: "Modern JS (ES6+)",
-    topics: [
-      {
-        title: "Destructuring",
-        info: "A fast way to unpack values from arrays or objects into distinct variables.",
-        code: "const user = { id: 1, tag: 'Hyperloop' };\nconst { tag } = user; // tag = 'Hyperloop'"
-      },
-      {
-        title: "Spread Operator (...)",
-        info: "Used to copy or combine arrays and objects easily.",
-        code: "const arr1 = [1, 2];\nconst arr2 = [...arr1, 3, 4]; // [1,2,3,4]"
-      }
-    ]
-  },
-  {
-    category: "Asynchronous JS",
-    topics: [
-      {
-        title: "Promises & Async/Await",
-        info: "Used when code needs to wait for something (like fetching data from a database).",
-        code: "async function fetchData() {\n  const data = await fetch('url');\n  return data.json();\n}"
-      }
-    ]
-  }
-];
+import { ChevronRight, FileText } from "lucide-react";
+import { motion } from "framer-motion";
 
 export default function JavaScriptLearnPage() {
+  const [data, setData] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    api.get("/learn/javascript/topics")
+      .then((res) => setData(res.data))
+      .catch((err) => console.error(err))
+      .finally(() => setLoading(false));
+  }, []);
+
+  if (loading) return <div className="p-8 text-center">Loading topics...</div>;
+  if (!data) return <div className="p-8 text-center">Language not found.</div>;
+
+  const { language, topics } = data;
+
   return (
-    <div className="container mx-auto py-12 px-6 max-w-5xl space-y-12">
-      <header className="space-y-4">
+    <div className="container mx-auto px-4 py-8 space-y-8">
+      <div className="space-y-3">
         <div className="flex items-center gap-2">
           <Badge className="bg-yellow-400 text-black hover:bg-yellow-500">JS Quest</Badge>
-          <span className="text-sm font-medium text-muted-foreground">Module 101</span>
+          <span className="text-sm font-medium text-muted-foreground">Learn with examples</span>
         </div>
-        <h1 className="text-5xl font-extrabold tracking-tighter">JavaScript Master Notes</h1>
-        <p className="text-xl text-muted-foreground max-w-2xl">
-          Everything you need to go from zero to building complex web applications. 
-          Explained in plain English.
-        </p>
-      </header>
+        <h1 className="text-3xl font-bold tracking-tight">{language.name} for Kids</h1>
+        <p className="text-gray-500 text-lg">{language.description}</p>
+      </div>
 
-      <Separator className="my-8" />
-
-      {JS_FULL_NOTES.map((section, index) => (
-        <section key={index} className="space-y-6">
-          <h2 className="text-2xl font-bold border-l-4 border-yellow-400 pl-4">
-            {section.category}
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {section.topics.map((item, tIndex) => (
-              <Card key={tIndex} className="bg-card/50 backdrop-blur shadow-sm">
-                <CardHeader>
-                  <CardTitle className="text-lg">{item.title}</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    {item.info}
-                  </p>
-                  <div className="relative group">
-                    <div className="absolute -inset-1 bg-gradient-to-r from-yellow-400 to-orange-500 rounded-lg blur opacity-25 group-hover:opacity-50 transition duration-1000"></div>
-                    <pre className="relative p-4 rounded-lg bg-zinc-950 text-yellow-100 text-xs font-mono overflow-x-auto">
-                      <code>{item.code}</code>
-                    </pre>
+      <div className="grid gap-3 max-w-3xl">
+        {topics.map((topic: any, idx: number) => (
+          <motion.div
+            key={topic.id}
+            initial={{ opacity: 0, x: -10 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: idx * 0.05 }}
+          >
+            <Link href={`/learn/javascript/${topic.slug}`}>
+              <Card className="p-4 hover:bg-gray-50 dark:hover:bg-zinc-900 transition-colors flex items-center justify-between group cursor-pointer">
+                <div className="flex items-center gap-4">
+                  <div className="h-8 w-8 rounded-full bg-gray-100 dark:bg-zinc-800 flex items-center justify-center text-xs font-mono">
+                    {idx + 1}
                   </div>
-                </CardContent>
+                  <div className="font-medium flex items-center gap-2">
+                    <FileText className="h-4 w-4 text-gray-400" />
+                    {topic.title}
+                  </div>
+                </div>
+                <ChevronRight className="h-4 w-4 text-gray-400 group-hover:translate-x-1 transition-transform" />
               </Card>
-            ))}
-          </div>
-        </section>
-      ))}
-
-      <footer className="pt-20 text-center">
-        <p className="text-muted-foreground italic">
-          "The best way to learn is by doing. Copy these snippets and try them in your browser console!"
-        </p>
-      </footer>
+            </Link>
+          </motion.div>
+        ))}
+      </div>
     </div>
   );
 }

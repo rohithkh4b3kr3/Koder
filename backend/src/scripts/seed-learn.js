@@ -11,207 +11,182 @@ const seedLearn = async () => {
             {
                 name: "JavaScript",
                 slug: "javascript",
-                description: "The lightweight, interpreted, or just-in-time compiled programming language with first-class functions.",
+                description: "Make web pages come alive with simple, kid-friendly code.",
                 icon: "Javascript",
                 topics: [
                     {
-                        title: "1. Introduction & Syntax",
+                        title: "1. Welcome to JavaScript",
                         slug: "intro",
                         content: `
-# JavaScript Introduction
+# Welcome to JavaScript
 
-JavaScript (JS) is a cross-platform, object-oriented scripting language used to make webpages interactive (e.g., having complex animations, clickable buttons, popup menus, etc.). 
+JavaScript (JS) lets us add **actions** to websites: clicks, games, and fun animations.
 
-## The "Hello World" Standard
-To output data in JavaScript, we typically use \`console.log()\`.
-
+## Say hello
 \`\`\`javascript
-console.log("Hello, World!");
+console.log("Hello, coder!");
 \`\`\`
 
-## Statements
-JavaScript applications consist of statements with an appropriate syntax. A single statement may span multiple lines. Multiple statements may occur on a single line if each statement is separated by a semicolon.
-
+## A tiny program
 \`\`\`javascript
-// This is a comment
-let x = 5; let y = 6; // Valid but not recommended
-let z = x + y;
+const name = "Ava";
+const message = "Hi " + name + "!";
+console.log(message);
 \`\`\`
 
----
-*Source: MDN Web Docs*
+### Kid Tip
+Think of JavaScript as a **robot brain** for your webpage.
 `
                     },
                     {
-                        title: "2. Variables & Scoping",
+                        title: "2. Variables (Boxes for Values)",
                         slug: "variables",
                         content: `
-# Variables: var, let, and const
+# Variables
 
-Modern JavaScript (ES6+) provides three keywords to declare variables.
+Variables are **boxes** that hold values.
 
-## \`const\`
-**Best Practice**: Use \`const\` by default.
-It creates a **read-only** reference to a value. It does **not** mean the value it holds is immutable—just that the variable identifier cannot be reassigned.
+## const vs let
+- **const** = the box label never changes
+- **let** = the label can change
 
 \`\`\`javascript
-const PI = 3.14;
-PI = 3; // Type Error
+const pet = "cat";
+let score = 0;
 
-const user = { name: "John" };
-user.name = "Doe"; // Allowed! (Mutation)
+score = score + 1;
 \`\`\`
 
-## \`let\`
-Use \`let\` when you need to reassign a variable (e.g., counters in loops).
-It is **block-scoped** (lives only inside \`{}\`).
-
+## Try it
 \`\`\`javascript
-for (let i = 0; i < 5; i++) {
-  // i is visible here
-}
-// i is NOT visible here
-\`\`\`
-
-## \`var\` (Legacy)
-Avoid \`var\` in modern code. It is **function-scoped** and hoisted, which leads to bugs.
-
-\`\`\`javascript
-console.log(x); // undefined (No error!)
-var x = 5;
+let coins = 5;
+coins = coins + 10;
+console.log(coins); // 15
 \`\`\`
 `
                     },
                     {
-                        title: "3. Data Types",
+                        title: "3. Data Types (Kinds of Values)",
                         slug: "data-types",
                         content: `
-# JavaScript Data Types
+# Data Types
 
-JavaScript is a **dynamically typed** language. This means you don't declare the type of a variable ahead of time. The type is determined automatically during program execution.
+Values come in different kinds.
 
-## Primitive Types
-1.  **String**: \`"Hello"\`
-2.  **Number**: \`42\`, \`3.14\`
-3.  **BigInt**: \`9007199254740991n\`
-4.  **Boolean**: \`true\`, \`false\`
-5.  **Undefined**: A variable that has not been assigned a value.
-6.  **Null**: A deliberate non-value.
-7.  **Symbol**: A unique and immutable identifier.
+## Common types
+- **String**: words in quotes like \`"pizza"\`
+- **Number**: \`7\` or \`3.14\`
+- **Boolean**: \`true\` or \`false\`
+- **Array**: a list like \`["red", "blue"]\`
+- **Object**: a thing with labels like \`{ name: "Luna" }\`
 
-## Object Types
-*   **Object**: \`{ key: "value" }\`
-*   **Array**: \`[1, 2, 3]\`
-*   **Date**: \`new Date()\`
-
+## Example
 \`\`\`javascript
-let x = 16 + "Volvo"; // "16Volvo" (Coercion)
+const age = 9;
+const likesCoding = true;
+const colors = ["red", "blue", "green"];
 \`\`\`
 `
                     },
                     {
-                        title: "4. Functions",
+                        title: "4. If/Else and Loops",
+                        slug: "logic-loops",
+                        content: `
+# If/Else and Loops
+
+## If/Else
+Make choices.
+\`\`\`javascript
+const score = 12;
+if (score >= 10) {
+  console.log("Level up!");
+} else {
+  console.log("Try again!");
+}
+\`\`\`
+
+## Loops
+Repeat steps.
+\`\`\`javascript
+for (let i = 1; i <= 3; i++) {
+  console.log("Round " + i);
+}
+\`\`\`
+`
+                    },
+                    {
+                        title: "5. Functions (Reusable Tricks)",
                         slug: "functions",
                         content: `
 # Functions
 
-Functions are one of the fundamental building blocks in JavaScript.
+Functions are reusable **tricks**.
 
-## Function Declaration
-The standard way. These are **hoisted**.
 \`\`\`javascript
-function square(number) {
-  return number * number;
+function greet(name) {
+  return "Hi " + name + "!";
 }
+
+console.log(greet("Sam"));
 \`\`\`
 
-## Function Expression
-Defining a function inside a variable. Not hoisted.
+## Arrow functions
 \`\`\`javascript
-const square = function(number) {
-  return number * number;
-};
-\`\`\`
-
-## Arrow Functions (ES6)
-A concise syntax for writing function expressions. They do not bind their own \`this\`.
-
-\`\`\`javascript
-// concise body
 const add = (a, b) => a + b;
-
-// block body
-const multiply = (a, b) => {
-    const result = a * b;
-    return result;
-}
+console.log(add(2, 3)); // 5
 \`\`\`
 `
                     },
                     {
-                        title: "5. Array Methods (map, filter, reduce)",
+                        title: "6. Arrays and Easy Methods",
                         slug: "array-methods",
                         content: `
-# High-Order Array Methods
+# Arrays and Easy Methods
 
-Mastering these is essential for modern JS development (React, Node, etc.).
+Arrays are lists of things.
 
-## .map()
-Creates a **new array** by calling a function on every element.
+## map (change each item)
 \`\`\`javascript
-const numbers = [1, 4, 9];
-const roots = numbers.map(Math.sqrt);
-// roots is [1, 2, 3], numbers is still [1, 4, 9]
+const nums = [1, 2, 3];
+const doubled = nums.map(n => n * 2);
+// [2, 4, 6]
 \`\`\`
 
-## .filter()
-Creates a **new array** with elements that pass the test.
+## filter (keep some items)
 \`\`\`javascript
-const words = ['spray', 'limit', 'elite', 'exuberant'];
-const result = words.filter(word => word.length > 6);
-// ["exuberant"]
+const pets = ["cat", "dog", "fish"];
+const longNames = pets.filter(p => p.length > 3);
+// ["fish"]
 \`\`\`
 
-## .reduce()
-Executes a reducer function on each element, resulting in a **single output value**.
+## reduce (turn list into one value)
 \`\`\`javascript
-const nums = [1, 2, 3, 4];
-const sum = nums.reduce((acc, curr) => acc + curr, 0);
-// 10
+const coins = [1, 5, 10];
+const total = coins.reduce((sum, c) => sum + c, 0);
+// 16
 \`\`\`
 `
                     },
                     {
-                        title: "6. Async/Await & Promises",
+                        title: "7. Waiting for Things (Async)",
                         slug: "async",
                         content: `
-# Asynchronous JavaScript
+# Waiting for Things (Async)
 
-JavaScript is single-threaded. To handle operations like network requests without freezing the UI, we use Promises.
+Some actions take time, like loading data.
 
-## Promises
-A \`Promise\` represents the eventual completion (or failure) of an asynchronous operation.
-
+## Promise
 \`\`\`javascript
-const myPromise = new Promise((resolve, reject) => {
-  setTimeout(() => {
-    resolve("Foo");
-  }, 300);
+const wait = new Promise(resolve => {
+  setTimeout(() => resolve("Done!"), 500);
 });
 \`\`\`
 
-## Async / Await
-Syntactic sugar built on top of Promises. It makes async code look synchronous.
-
+## async/await
 \`\`\`javascript
-async function fetchData() {
-    try {
-        const response = await fetch('/api/user');
-        const data = await response.json();
-        console.log(data);
-    } catch (error) {
-        console.error("Error", error);
-    }
+async function run() {
+  const message = await wait;
+  console.log(message);
 }
 \`\`\`
 `
@@ -221,151 +196,251 @@ async function fetchData() {
             {
                 name: "Python",
                 slug: "python",
-                description: "An interpreted, high-level and general-purpose programming language. Created to be readable.",
+                description: "A friendly language that reads like English.",
                 icon: "Python",
                 topics: [
                     {
-                        title: "1. Syntax & Indentation",
+                        title: "1. Python Style and Indentation",
                         slug: "syntax",
                         content: `
-# Python Syntax
+# Python Style and Indentation
 
-Python was designed for readability. It uses **English keywords** frequently where other languages use punctuation.
+Python uses **spaces** to show blocks of code. That makes it easy to read.
 
-## Indentation
-Indentation is not just for style in Python—it is **mandatory**. It defines scope (loops, functions, classes).
-
+## Example
 \`\`\`python
 if 5 > 2:
-    print("Five is greater than two!") 
-    # Correct indentation
+    print("Five is bigger!")
 \`\`\`
 
 ## Comments
 \`\`\`python
-# This is a single line comment
-"""
-This is a 
-multiline docstring
-"""
+# This is a comment
 \`\`\`
 `
                     },
                     {
-                        title: "2. Variables & Types",
+                        title: "2. Variables and Types",
                         slug: "variables",
                         content: `
-# Python Variables
+# Variables
 
-Python has no command for declaring a variable. A variable is created the moment you first assign a value to it.
+Variables are labels for values.
 
 \`\`\`python
-x = 5
-y = "John"
+name = "Mia"
+age = 10
 \`\`\`
 
-## Casting
-If you want to specify the data type, you can use casting.
-\`\`\`python
-x = str(3)    # x will be '3'
-y = int(3)    # y will be 3
-z = float(3)  # z will be 3.0
-\`\`\`
+## Types you will use
+- **str**: "hello"
+- **int**: 5
+- **float**: 3.14
+- **bool**: True or False
 
-## Getting the Type
+## Check a type
 \`\`\`python
-print(type(x))
+print(type(name))
 \`\`\`
 `
                     },
                     {
-                        title: "3. Lists, Tuples, Sets",
+                        title: "3. If/Else (Making Choices)",
+                        slug: "conditionals",
+                        content: `
+# If/Else
+
+Use if/else to make choices.
+
+\`\`\`python
+score = 7
+if score >= 10:
+    print("Level up!")
+else:
+    print("Try again!")
+\`\`\`
+`
+                    },
+                    {
+                        title: "4. Loops (Repeat Steps)",
+                        slug: "loops",
+                        content: `
+# Loops
+
+Loops repeat steps.
+
+## For loop
+\`\`\`python
+for i in range(1, 4):
+    print("Round", i)
+\`\`\`
+
+## While loop
+\`\`\`python
+count = 3
+while count > 0:
+    print(count)
+    count -= 1
+\`\`\`
+`
+                    },
+                    {
+                        title: "5. Lists, Tuples, Sets",
                         slug: "lists",
                         content: `
-# Python Collections
+# Collections
 
-There are four collection data types in the Python programming language:
-
-## List
-Ordered and **changeable**. Allows duplicate members.
+## List (changeable)
 \`\`\`python
-mylist = ["apple", "banana", "cherry"]
-mylist.append("orange")
-mylist[0] = "kiwi"
+fruits = ["apple", "banana"]
+fruits.append("orange")
 \`\`\`
 
-## Tuple
-Ordered and **unchangeable** (immutable). Allows duplicate members.
+## Tuple (fixed)
 \`\`\`python
-mytuple = ("apple", "banana", "cherry")
-# mytuple[1] = "kiwi" # ERROR
+colors = ("red", "blue")
 \`\`\`
 
-## Set
-Unordered, unchangeable*, and unindexed. **No duplicate members**.
+## Set (no duplicates)
 \`\`\`python
-myset = {"apple", "banana", "cherry"}
-myset.add("orange")
+numbers = {1, 2, 2, 3}
+print(numbers)  # {1, 2, 3}
 \`\`\`
 `
                     },
                     {
-                        title: "4. Dictionaries",
+                        title: "6. Dictionaries (Label + Value)",
                         slug: "dictionaries",
                         content: `
-# Python Dictionaries
+# Dictionaries
 
-A Dictionary is a collection which is ordered (as of Python 3.7) and changeable. No duplicate keys.
+Dictionaries store **label and value** pairs.
 
 \`\`\`python
-thisdict = {
-  "brand": "Ford",
-  "model": "Mustang",
-  "year": 1964
+player = {
+    "name": "Kai",
+    "level": 3
 }
-\`\`\`
-
-## Accessing Items
-\`\`\`python
-x = thisdict["model"]
-y = thisdict.get("model") # Safer, returns None if missing
-\`\`\`
-
-## Loop Through
-\`\`\`python
-for x, y in thisdict.items():
-  print(x, y)
+print(player["name"])
 \`\`\`
 `
                     },
                     {
-                        title: "5. Functions & Lambda",
+                        title: "7. Functions (Mini Programs)",
                         slug: "functions",
                         content: `
-# Python Functions
+# Functions
 
-A function is a block of code which only runs when it is called.
+Functions are mini programs you can reuse.
 
 \`\`\`python
-def my_function(fname):
-  print("Hello " + fname)
+def greet(name):
+    return "Hi " + name + "!"
 
-my_function("Emil")
+print(greet("Zoe"))
 \`\`\`
 
-## Arbitrary Arguments (*args)
-If you do not know how many arguments will be passed:
+## Quick math function
 \`\`\`python
-def my_function(*kids):
-  print("The youngest child is " + kids[2])
+def add(a, b):
+    return a + b
 \`\`\`
+`
+                    }
+                ]
+            },
+            {
+                name: "Scratch",
+                slug: "scratch",
+                description: "Build games with colorful blocks. No typing needed!",
+                icon: "Cpu",
+                topics: [
+                    {
+                        title: "1. Welcome to Scratch",
+                        slug: "intro",
+                        content: `
+# Welcome to Scratch
 
-## Lambda Functions
-A small anonymous function.
-\`\`\`python
-x = lambda a : a + 10
-print(x(5)) # 15
-\`\`\`
+Scratch uses **blocks** you snap together like LEGO.
+
+## Your first project
+1. Pick a sprite (character).
+2. Drag **when green flag clicked**.
+3. Add **say Hello! for 2 seconds**.
+
+That is it. You made your first program!
+`
+                    },
+                    {
+                        title: "2. Motion Blocks",
+                        slug: "motion",
+                        content: `
+# Motion Blocks
+
+Move your sprite around the screen.
+
+## Example
+- **move 10 steps**
+- **turn 15 degrees**
+
+Try making your sprite walk in a square:
+1. move 50 steps
+2. turn 90 degrees
+3. repeat 4 times
+`
+                    },
+                    {
+                        title: "3. Looks and Sounds",
+                        slug: "looks-sounds",
+                        content: `
+# Looks and Sounds
+
+Make your sprite talk and change costumes.
+
+## Example
+- **say "Hello!"**
+- **switch costume**
+- **play sound meow**
+`
+                    },
+                    {
+                        title: "4. Events (Start Buttons)",
+                        slug: "events",
+                        content: `
+# Events
+
+Events tell your program **when** to start.
+
+## Example
+- **when green flag clicked**
+- **when sprite clicked**
+`
+                    },
+                    {
+                        title: "5. Loops and If/Else",
+                        slug: "loops-logic",
+                        content: `
+# Loops and If/Else
+
+## Repeat
+Use **repeat 10** to do something again and again.
+
+## If/Else
+Use **if** to make choices.
+Example: If touching edge, then bounce.
+`
+                    },
+                    {
+                        title: "6. Variables (Score and Timer)",
+                        slug: "variables",
+                        content: `
+# Variables
+
+Variables store numbers like **score** or **time**.
+
+## Example
+1. Make a variable called score.
+2. When a coin is touched, **change score by 1**.
 `
                     }
                 ]
@@ -373,85 +448,105 @@ print(x(5)) # 15
             {
                 name: "C++",
                 slug: "cpp",
-                description: "A cross-platform language that can be used to create high-performance applications.",
+                description: "A strong language for building fast games and apps.",
                 icon: "Cpu",
                 topics: [
                     {
                         title: "1. C++ Basics",
                         slug: "basics",
                         content: `
-# C++ Introduction
+# C++ Basics
 
-C++ was developed by Bjarne Stroustrup, as an extension to the C language. It gives programmers a high level of control over system resources and memory.
+C++ is like a **power tool** for building programs.
 
-## Syntax
 \`\`\`cpp
 #include <iostream>
 using namespace std;
 
 int main() {
-  cout << "Hello World!";
+  cout << "Hello, C++!";
   return 0;
 }
 \`\`\`
-
-*   **#include <iostream>**: Header file library that lets us work with input and output objects.
-*   **using namespace std**: Means we can use names for objects and variables from the standard library.
-*   **int main()**: The entry point.
 `
                     },
                     {
-                        title: "2. Memory: Pointers & References",
+                        title: "2. Variables and Output",
+                        slug: "variables-io",
+                        content: `
+# Variables and Output
+
+\`\`\`cpp
+#include <iostream>
+using namespace std;
+
+int main() {
+  int score = 10;
+  string name = "Nina";
+  cout << name << " has " << score << " points.";
+  return 0;
+}
+\`\`\`
+`
+                    },
+                    {
+                        title: "3. If/Else and Loops",
+                        slug: "logic-loops",
+                        content: `
+# If/Else and Loops
+
+\`\`\`cpp
+int score = 7;
+if (score >= 10) {
+  cout << "Level up!";
+} else {
+  cout << "Try again!";
+}
+\`\`\`
+
+\`\`\`cpp
+for (int i = 1; i <= 3; i++) {
+  cout << "Round " << i << endl;
+}
+\`\`\`
+`
+                    },
+                    {
+                        title: "4. Memory: Pointers & References",
                         slug: "memory",
                         content: `
 # Pointers & References
 
-## References
-A reference variable is a "reference" to an existing variable, and it is created with the \`&\` operator.
+Pointers are **addresses** in memory. References are **nicknames**.
+
 \`\`\`cpp
 string food = "Pizza";
-string &meal = food; // reference to food
+string &meal = food;
+string* ptr = &food;
 
-cout << food; // Pizza
 cout << meal; // Pizza
-\`\`\`
-
-## Pointers
-A pointer is a variable that stores the **memory address** as its value.
-\`\`\`cpp
-string food = "Pizza";
-string* ptr = &food; // A pointer variable that stores the address of food
-
-cout << &food; // 0x6dfed4
-cout << ptr;   // 0x6dfed4
-cout << *ptr;  // Pizza (Dereferencing)
+cout << *ptr; // Pizza
 \`\`\`
 `
                     },
                     {
-                        title: "3. Object-Oriented Programming",
+                        title: "5. Object-Oriented Programming",
                         slug: "oop",
                         content: `
 # Classes and Objects
 
-C++ is an object-oriented programming language.
+Classes are blueprints for objects.
 
 \`\`\`cpp
-class MyClass {       // The class
-  public:             // Access specifier
-    int myNum;        // Attribute (int variable)
-    string myString;  // Attribute (string variable)
+class Pet {
+  public:
+    string name;
 };
 
 int main() {
-  MyClass myObj;  // Create an object of MyClass
-
-  // Access attributes and set values
-  myObj.myNum = 15; 
-  myObj.myString = "Some text";
-
-  cout << myObj.myNum << "\\n";
-  cout << myObj.myString;
+  Pet dog;
+  dog.name = "Rex";
+  cout << dog.name;
   return 0;
 }
 \`\`\`

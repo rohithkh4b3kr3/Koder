@@ -6,7 +6,6 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Button } from "@/components/ui/button"; // Fallback if shadcn button exists, usually in these projects
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { ScrollArea } from "@/components/ui/scroll-area"; // Assuming exist or use div
 
 export default function TopicContentPage({ params }: { params: Promise<{ langSlug: string, topicSlug: string }> }) {
     const { langSlug, topicSlug } = use(params);

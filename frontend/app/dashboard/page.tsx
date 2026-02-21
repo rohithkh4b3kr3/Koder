@@ -79,7 +79,7 @@ export default function DashboardPage() {
                     <p className="text-muted-foreground mt-1">Ready to continue your journey?</p>
                 </div>
                 <Button asChild className="group">
-                    <Link href="/challenge/1" className="flex items-center gap-2">
+                    <Link href="/challenge" className="flex items-center gap-2">
                         <Code2 className="h-4 w-4" />
                         Solve Challenge
                         <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
@@ -248,7 +248,7 @@ export default function DashboardPage() {
                                     No badges yet. Complete challenges to earn them.
                                 </p>
                                 <Button asChild variant="outline" className="mt-4">
-                                    <Link href="/challenge/1">Start Your First Challenge</Link>
+                                    <Link href="/challenge">Start Your First Challenge</Link>
                                 </Button>
                             </CardContent>
                         </Card>
